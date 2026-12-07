@@ -81,15 +81,35 @@ parse_args() {
 
 ### Shared installation steps ###
 
-# Links every dotfile from configs/{common,unix,<os>}/ into $HOME.
+# Links every dotfile from configs/{common,unix,<os>}/ into $HOME, mirroring the folder
+# layout: configs/unix/.zshrc -> ~/.zshrc, configs/unix/.config/ghostty/config -> ~/.config/ghostty/config.
+# Only paths starting with a dot are linked (the first path component is the dotfile / dot-folder).
 link_configs() {
-    local dir src
+    local dir base src
     for dir in common unix "$DOTFILES_OS"; do
-        [ -d "$CONFIG_DIR/$dir" ] || continue
+        base="$CONFIG_DIR/$dir"
+        [ -d "$base" ] || continue
         while IFS= read -r -d '' src; do
-            symlink "$src" "$HOME/$(basename "$src")"
-        done < <(find "$CONFIG_DIR/$dir" -maxdepth 1 -type f -name '.*' -print0)
+            symlink "$src" "$HOME/${src#"$base"/}"
+        done < <(find "$base" -type f -path "$base/.*" ! -name '.DS_Store' -print0)
     done
+}
+
+# install_bundled_fonts <dest_dir> - copies fonts/**/*.{ttf,otf} to <dest_dir> (only what is new or changed).
+# Sets FONTS_CHANGED to the number of files written, so callers can refresh font caches.
+FONTS_CHANGED=0
+install_bundled_fonts() {
+    local dest="$1" src target
+    FONTS_CHANGED=0
+    mkdir -p "$dest"
+    while IFS= read -r -d '' src; do
+        target="$dest/$(basename "$src")"
+        if ! cmp -s "$src" "$target"; then
+            cp "$src" "$target"
+            FONTS_CHANGED=$((FONTS_CHANGED + 1))
+        fi
+    done < <(find "$DOTFILES_DIR/fonts" -type f \( -name '*.ttf' -o -name '*.otf' \) -print0)
+    info "Fonts: $FONTS_CHANGED file(s) installed or updated in $dest"
 }
 
 # Identity goes to the untracked ~/.gitconfig.local (included by .gitconfig), so the

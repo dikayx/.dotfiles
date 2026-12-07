@@ -45,20 +45,63 @@ platform_install_packages() {
     brew cleanup
 }
 
+platform_install_fonts() {
+    # ~/Library/Fonts is the per-user font folder, picked up by Terminal.app, Ghostty & co.
+    install_bundled_fonts "$HOME/Library/Fonts"
+}
+
+# Terminal.app keeps its settings in memory (and the installer usually runs inside it), so writing the
+# preferences with `defaults` behind its back gets overwritten. Instead, ask the running app via AppleScript.
+_terminal_has_profile() {
+    osascript - "$1" <<'APPLESCRIPT' 2>/dev/null | grep -q true
+on run argv
+    tell application "Terminal" to return (name of every settings set) contains (item 1 of argv)
+end run
+APPLESCRIPT
+}
+
+_terminal_set_default_profile() {
+    osascript - "$1" <<'APPLESCRIPT' >/dev/null 2>&1
+on run argv
+    tell application "Terminal"
+        set theSet to settings set (item 1 of argv)
+        set default settings to theSet
+        set startup settings to theSet
+    end tell
+end run
+APPLESCRIPT
+}
+
 platform_setup_terminal() {
     local profile_file="$MACOS_DIR/Predawn.terminal"
-    local profile_name
+    local profile_name found=0
     profile_name=$(plutil -extract name raw -o - "$profile_file" 2>/dev/null || true)
 
-    if [ -n "$profile_name" ]; then
-        info "Importing Terminal profile ${profile_name} ..."
-        open "$profile_file"
-        sleep 1
-        defaults write com.apple.Terminal "Default Window Settings" -string "$profile_name"
-        defaults write com.apple.Terminal "Startup Window Settings" -string "$profile_name"
-    else
+    if [ -z "$profile_name" ]; then
         error "Could not read profile name from $profile_file"
+        return 0
     fi
+
+    info "Importing Terminal profile ${profile_name} ..."
+    open "$profile_file"
+
+    # The import is asynchronous: wait (max. ~15s) until Terminal really knows the profile
+    for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+        if _terminal_has_profile "$profile_name"; then found=1; break; fi
+        sleep 1
+    done
+
+    if [ "$found" -eq 1 ] && _terminal_set_default_profile "$profile_name"; then
+        info "${profile_name} is now the default profile. Open a new Terminal window (Cmd+N) to see it."
+        return 0
+    fi
+
+    # Fallback: write the preferences. Only reliable if Terminal is restarted afterwards.
+    warn "Could not set ${profile_name} through Terminal itself (profile not imported yet, or the Automation"
+    warn "permission was denied - see System Settings > Privacy & Security > Automation)."
+    defaults write com.apple.Terminal "Default Window Settings" -string "$profile_name"
+    defaults write com.apple.Terminal "Startup Window Settings" -string "$profile_name"
+    warn "Preferences written instead: quit Terminal completely (Cmd+Q) and reopen it to apply them."
 }
 
 platform_finish() { :; }

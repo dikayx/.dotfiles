@@ -30,6 +30,9 @@ set_git_identity
 headline "Package Installation"
 platform_install_packages
 
+headline "Font Installation"
+platform_install_fonts
+
 headline "Vim Setup"
 setup_vim
 

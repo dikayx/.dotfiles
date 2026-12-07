@@ -52,7 +52,65 @@ function Install-PlatformPackages {
     Update-SessionPath
 }
 
-# Windows Terminal: register the Predawn color scheme (settings fragment) and make it the default
+# Per-user font installation (no admin rights): copy to %LOCALAPPDATA%\Microsoft\Windows\Fonts and register in HKCU
+function Install-PlatformFonts {
+    $fontDir = Join-Path $env:LOCALAPPDATA "Microsoft\Windows\Fonts"
+    $regPath = "HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts"
+    New-Item -ItemType Directory -Path $fontDir -Force | Out-Null
+    if (-not (Test-Path $regPath)) { New-Item -Path $regPath -Force | Out-Null }
+
+    $changed = 0
+    $files = Get-ChildItem (Join-Path $script:DotfilesDir "fonts") -Recurse -File | Where-Object { $_.Extension -in ".ttf", ".otf" }
+    foreach ($font in $files) {
+        $dest = Join-Path $fontDir $font.Name
+        $same = (Test-Path $dest) -and ((Get-FileHash $dest).Hash -eq (Get-FileHash $font.FullName).Hash)
+        if (-not $same) {
+            try { Copy-Item $font.FullName $dest -Force; $changed++ }
+            catch { Write-Warn "Could not copy $($font.Name) (in use? close apps using it and re-run)."; continue }
+        }
+        $type = if ($font.Extension -eq ".otf") { "OpenType" } else { "TrueType" }
+        Set-ItemProperty -Path $regPath -Name "$($font.BaseName) ($type)" -Value $dest -Type String
+    }
+    Write-Info "Fonts: $changed file(s) installed or updated in $fontDir"
+
+    if ($changed -gt 0) {
+        # Tell running programs that the font list changed (new terminal windows pick it up either way)
+        try {
+            Add-Type -Namespace Win32 -Name FontNotify -MemberDefinition '[DllImport("user32.dll", SetLastError=true)] public static extern IntPtr SendMessageTimeout(IntPtr hWnd, uint Msg, UIntPtr wParam, IntPtr lParam, uint fuFlags, uint uTimeout, out UIntPtr lpdwResult);' -ErrorAction SilentlyContinue
+            $result = [UIntPtr]::Zero
+            [void][Win32.FontNotify]::SendMessageTimeout([IntPtr]0xffff, 0x001D, [UIntPtr]::Zero, [IntPtr]::Zero, 2, 1000, [ref]$result)
+        } catch {
+            Write-Warn "Could not broadcast the font change - restart Windows Terminal if it does not show the font."
+        }
+    }
+}
+
+# Sets every property from terminal-defaults.json (color scheme, font, ...) as profiles.defaults in a
+# Windows Terminal settings.json. Keeps a backup. Throws if the settings cannot be parsed.
+function Merge-TerminalDefaults {
+    param([string]$SettingsPath, [string]$DefaultsPath)
+
+    # Fails on files with comments in Windows PowerShell 5.1 - then the settings stay untouched
+    $settings = Get-Content $SettingsPath -Raw | ConvertFrom-Json -ErrorAction Stop
+    $wanted   = Get-Content $DefaultsPath -Raw | ConvertFrom-Json -ErrorAction Stop
+
+    if (-not $settings.PSObject.Properties["profiles"]) {
+        $settings | Add-Member -NotePropertyName profiles -NotePropertyValue ([pscustomobject]@{})
+    }
+    if (-not $settings.profiles.PSObject.Properties["defaults"]) {
+        $settings.profiles | Add-Member -NotePropertyName defaults -NotePropertyValue ([pscustomobject]@{})
+    }
+    $defaults = $settings.profiles.defaults
+    foreach ($prop in $wanted.PSObject.Properties) {
+        if ($defaults.PSObject.Properties[$prop.Name]) { $defaults.($prop.Name) = $prop.Value }
+        else { $defaults | Add-Member -NotePropertyName $prop.Name -NotePropertyValue $prop.Value }
+    }
+
+    Copy-Item $SettingsPath "$SettingsPath.bak" -Force
+    $settings | ConvertTo-Json -Depth 32 | Set-Content $SettingsPath -Encoding UTF8
+}
+
+# Windows Terminal: register the Predawn color scheme (settings fragment), then make scheme + font the default
 function Set-PlatformTerminal {
     $fragmentDir = Join-Path $env:LOCALAPPDATA "Microsoft\Windows Terminal\Fragments\dotfiles"
     New-Item -ItemType Directory -Path $fragmentDir -Force | Out-Null
@@ -61,25 +119,15 @@ function Set-PlatformTerminal {
 
     $settingsPath = Join-Path $env:LOCALAPPDATA "Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json"
     if (-not (Test-Path $settingsPath)) {
-        Write-Warn "Windows Terminal settings not found - pick the 'Predawn' scheme manually."
+        Write-Warn "Windows Terminal settings not found - pick the 'Predawn' scheme and the font manually."
         return
     }
 
     try {
-        # Fails on files with comments in Windows PowerShell 5.1 - then we leave the settings untouched
-        $settings = Get-Content $settingsPath -Raw | ConvertFrom-Json -ErrorAction Stop
-        if (-not $settings.profiles.PSObject.Properties["defaults"]) {
-            $settings.profiles | Add-Member -NotePropertyName defaults -NotePropertyValue ([pscustomobject]@{})
-        }
-        $defaults = $settings.profiles.defaults
-        if ($defaults.PSObject.Properties["colorScheme"]) { $defaults.colorScheme = "Predawn" }
-        else { $defaults | Add-Member -NotePropertyName colorScheme -NotePropertyValue "Predawn" }
-
-        Copy-Item $settingsPath "$settingsPath.bak" -Force
-        $settings | ConvertTo-Json -Depth 32 | Set-Content $settingsPath -Encoding UTF8
-        Write-Info "Predawn is now the default Windows Terminal color scheme (backup: settings.json.bak)."
+        Merge-TerminalDefaults -SettingsPath $settingsPath -DefaultsPath (Join-Path $script:WindowsDir "terminal-defaults.json")
+        Write-Info "Predawn + Source Code Pro are now the Windows Terminal defaults (backup: settings.json.bak)."
     } catch {
-        Write-Warn "Could not edit Windows Terminal settings automatically - pick the 'Predawn' scheme in Settings > Appearance."
+        Write-Warn "Could not edit Windows Terminal settings automatically - set the 'Predawn' scheme and the font in Settings > Appearance."
     }
 }
 

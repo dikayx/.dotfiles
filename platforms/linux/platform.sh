@@ -106,6 +106,18 @@ platform_install_packages() {
     sudo apt-get clean
 }
 
+platform_install_fonts() {
+    install_bundled_fonts "${XDG_DATA_HOME:-$HOME/.local/share}/fonts/dotfiles"
+    if [ "$FONTS_CHANGED" -gt 0 ]; then
+        if command -v fc-cache >/dev/null 2>&1; then
+            info "Refreshing the font cache ..."
+            fc-cache -f "${XDG_DATA_HOME:-$HOME/.local/share}/fonts" || warn "fc-cache failed."
+        else
+            warn "fc-cache not found (sudo apt install fontconfig) - fonts show up after the next login."
+        fi
+    fi
+}
+
 platform_setup_terminal() {
     if ! command -v dconf >/dev/null 2>&1 || ! command -v gnome-terminal >/dev/null 2>&1; then
         warn "gnome-terminal / dconf not found - skipping terminal profile."

@@ -3,9 +3,9 @@
 ### Shell & terminal ###
 zsh
 tmux
-tmux-mem-cpu-load
 vim
 curl
+ghostty
 xclip              # clipboard for vim / tmux (scripts/clipcopy)
 
 ### Languages ###

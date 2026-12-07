@@ -46,19 +46,20 @@ install.sh / install.ps1    Entry points, run the same sequence of steps on ever
 lib/                        Shared helpers (common.sh, common.ps1)
 configs/
   common/                   All OSes:        .gitconfig, .vimrc
-  unix/                     macOS + Linux:   .zshrc, .tmux.conf
+  unix/                     macOS + Linux:   .zshrc, .tmux.conf, .config/ghostty/config
   macos/ linux/ windows/    One OS only:     .zprofile, .zshrc.os, .gitconfig.os, profile.ps1
 platforms/
   macos/                    platform.sh, Brewfile, Predawn.terminal
   linux/                    platform.sh, packages.apt, flatpaks.txt, predawn.dconf
-  windows/                  platform.ps1, packages.txt, predawn.scheme.json
+  windows/                  platform.ps1, packages.txt, predawn.scheme.json, terminal-defaults.json
+fonts/                      Bundled fonts (Source Code Pro, OFL) - installed per user, no admin rights
 scripts/                    cleanup / chkdsk (.sh for macOS + Linux, .ps1 for Windows), clipcopy
 tools/                      gen-terminal-themes.py
 ```
 
-**Steps** (`install.sh` / `install.ps1`): hostname → OS preparation → link configs → Git identity → packages → Vim plugins → terminal profile → (Windows: tweaks). The OS specific parts are the `platform_*` functions in `platforms/<os>/platform.sh` (and their PowerShell twins in `platform.ps1`).
+**Steps** (`install.sh` / `install.ps1`): hostname → OS preparation → link configs → Git identity → packages → fonts → Vim plugins → terminal profile → (Windows: tweaks). The OS specific parts are the `platform_*` functions in `platforms/<os>/platform.sh` (and their PowerShell twins in `platform.ps1`).
 
-**Config layering.** Every file from `configs/common`, `configs/unix` and `configs/<os>` is linked into `$HOME`. Shared files pull in their OS-specific part through a small include:
+**Config layering.** Every file from `configs/common`, `configs/unix` and `configs/<os>` is linked into `$HOME`, mirroring its folder layout (`configs/unix/.config/ghostty/config` → `~/.config/ghostty/config`; only paths starting with a dot are linked, and Windows only uses `common` and `windows`). Shared files pull in their OS-specific part through a small include:
 
 - `.gitconfig` → `~/.gitconfig.os` (credential helper) and `~/.gitconfig.local` (identity from the CLI arguments)
 - `.zshrc` → `~/.zshrc.os` (`bubu`, `l`, `ll`)
@@ -67,7 +68,7 @@ Because identity lives in `~/.gitconfig.local`, the tracked `.gitconfig` is neve
 
 **Clipboard.** Vim and tmux copy through `scripts/clipcopy` (`pbcopy`, `wl-copy`, `xclip`, …) — on Windows Vim uses `clip`.
 
-**Terminal theme.** `platforms/macos/Predawn.terminal` is the single source of truth. Run `python3 tools/gen-terminal-themes.py` to regenerate the gnome-terminal and Windows Terminal versions after changing it.
+**Terminal theme & font.** `tools/gen-terminal-themes.py` is the single source of truth for how every terminal looks. The colors come from `platforms/macos/Predawn.terminal`, the font (Source Code Pro, SemiBold) from the `FONT` block in the script. Run it after changing either and it regenerates the Terminal.app font entry, the gnome-terminal profile and the Windows Terminal defaults. Ghostty is the exception: it has its own hand-written config (`configs/unix/.config/ghostty/config`). The fonts themselves live in `fonts/` and are installed by `install_bundled_fonts` (macOS `~/Library/Fonts`, Linux `~/.local/share/fonts/dotfiles`) or `Install-PlatformFonts` (Windows per-user fonts).
 
 **Adding a package:** macOS → `Brewfile`, Linux Mint → `packages.apt` / `flatpaks.txt`, Windows → `packages.txt` (winget IDs).
 

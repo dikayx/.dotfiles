@@ -48,6 +48,9 @@ Install-PlatformPackages
 # Identity is set after the packages, since git itself may have just been installed
 Set-GitIdentity -Name $GitUsername -Email $GitEmail
 
+Write-Headline "Font Installation"
+Install-PlatformFonts
+
 Write-Headline "Vim Setup"
 Install-VimPlugins
 
