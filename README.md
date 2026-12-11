@@ -1,25 +1,25 @@
 # 🏡 Feel like home on any machine
 
-macOS · Linux Mint · Windows 11 — one repository, one command.
+macOS · Linux · Windows 11 — one repository, one command.
 
 > [!IMPORTANT]
-> The configurations and scripts in this repository are **HIGHLY PERSONALIZED** to my own preferences and workflows. If you decide to use them, please be aware that they will **MODIFY** your current system, potentially making some changes that are **IRREVERSIBLE** without a fresh installation of your operating system.
+> I maintain these dotfiles primarily for _my_ own workflows. The scripts are heavily tailored to my machines and make deep OS-level changes that are tough to undo — treat this repo as a toolbox of goodies to read and steal from rather than a one-click starter kit.
 
-## One-click-setup
+## Quick Setup
 
-**macOS / Linux Mint**
+**macOS / Linux**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/dikayx/.dotfiles/main/setup.sh | bash -s -- -hn "My-Host" -gn "John Doe" -ge "<your_mail>@example.com"
+curl -fsSL https://raw.githubusercontent.com/dikayx/.dotfiles/main/setup.sh | bash -s -- -hn "My-Host" -gn "John Doe" -ge "you@example.com"
 ```
 
-**Windows 11** (PowerShell, run as a normal user — the hostname step asks for admin rights by itself)
+**Windows 11** (PowerShell as a normal user — it will prompt for admin rights automatically when setting the hostname)
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/dikayx/.dotfiles/main/setup.ps1))) -Hostname "My-PC" -GitUsername "John Doe" -GitEmail "<your_mail>@example.com"
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/dikayx/.dotfiles/main/setup.ps1))) -Hostname "My-PC" -GitUsername "John Doe" -GitEmail "you@example.com"
 ```
 
-All arguments are optional.
+All arguments are optional — omit any flag to skip or configure it later.
 
 <details>
 <summary>Arguments</summary>
@@ -78,7 +78,7 @@ Because identity lives in `~/.gitconfig.local`, the tracked `.gitconfig` is neve
 </details>
 
 <details>
-<summary>Manual setup</summary>
+<summary>Manual Setup</summary>
 
 > `setup.sh` / `setup.ps1` are meant to be used as shown above. To set things up by hand, clone the repo to `~/.dotfiles` (the path is expected by the aliases and the Vim/tmux clipboard setup).
 
@@ -87,7 +87,7 @@ Because identity lives in `~/.gitconfig.local`, the tracked `.gitconfig` is neve
 ```bash
 # macOS: xcode-select --install     Linux Mint: sudo apt install git
 git clone https://github.com/dikayx/.dotfiles.git ~/.dotfiles && chmod +x ~/.dotfiles/*.sh ~/.dotfiles/scripts/*
-~/.dotfiles/install.sh -hn "My-Host" -gn "John Doe" -ge "<your_mail>@example.com"
+~/.dotfiles/install.sh -hn "My-Host" -gn "John Doe" -ge "you@example.com"
 ```
 
 **Windows 11**
@@ -95,7 +95,7 @@ git clone https://github.com/dikayx/.dotfiles.git ~/.dotfiles && chmod +x ~/.dot
 ```powershell
 winget install Git.Git   # then reopen the shell
 git clone https://github.com/dikayx/.dotfiles.git $HOME\.dotfiles
-powershell -ExecutionPolicy Bypass -File $HOME\.dotfiles\install.ps1 -Hostname "My-PC" -GitUsername "John Doe" -GitEmail "<your_mail>@example.com"
+powershell -ExecutionPolicy Bypass -File $HOME\.dotfiles\install.ps1 -Hostname "My-PC" -GitUsername "John Doe" -GitEmail "you@example.com"
 ```
 
 > **Windows symlinks:** enable *Developer Mode* (Settings → System → For developers) so configs can be symlinked. Without it the installer copies the files instead and you need to re-run it after updating the repo.
