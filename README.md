@@ -1,13 +1,13 @@
 # 🏡 Feel like home on any machine
 
-macOS · Linux · Windows 11 — one repository, one command.
+macOS · Linux Mint · Windows 11 — one repository, one command.
 
 > [!IMPORTANT]
 > I maintain these dotfiles primarily for _my_ own workflows. The scripts are heavily tailored to my machines and make deep OS-level changes that are tough to undo — treat this repo as a toolbox of goodies to read and steal from rather than a one-click starter kit.
 
 ## Quick Setup
 
-**macOS / Linux**
+**macOS / Linux Mint **
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/dikayx/.dotfiles/main/setup.sh | bash -s -- -hn "My-Host" -gn "John Doe" -ge "you@example.com"
