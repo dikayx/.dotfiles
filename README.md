@@ -7,7 +7,7 @@ macOS · Linux Mint · Windows 11 — one repository, one command.
 
 ## Quick Setup
 
-**macOS / Linux Mint **
+**macOS / Linux Mint**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/dikayx/.dotfiles/main/setup.sh | bash -s -- -hn "My-Host" -gn "John Doe" -ge "you@example.com"
