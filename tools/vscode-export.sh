@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/bin/bash
 
 # Captures the VS Code setup of THIS machine into the repo (configs/vscode):
 # settings.json, keybindings.json, snippets and the extension list.
