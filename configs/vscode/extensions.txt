@@ -1,0 +1,9 @@
+# VS Code extensions - one ID (publisher.name) per line, '#' starts a comment.
+# Installed by install.sh / install.ps1; pin a version with publisher.name@1.2.3.
+# Regenerated from the installed extensions by tools/vscode-export.sh
+ms-python.debugpy
+ms-python.python
+ms-python.vscode-pylance
+ms-python.vscode-python-envs
+usernamehw.errorlens
+vscode-icons-team.vscode-icons

@@ -33,6 +33,9 @@ platform_install_packages
 headline "Font Installation"
 platform_install_fonts
 
+headline "VS Code Setup"
+setup_vscode
+
 headline "Vim Setup"
 setup_vim
 

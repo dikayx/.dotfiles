@@ -118,6 +118,14 @@ platform_install_fonts() {
     fi
 }
 
+platform_vscode_user_dir() {
+    echo "${XDG_CONFIG_HOME:-$HOME/.config}/Code/User"
+}
+
+platform_vscode_cli_fallbacks() {
+    echo "/usr/share/code/bin/code"
+}
+
 platform_setup_terminal() {
     if ! command -v dconf >/dev/null 2>&1 || ! command -v gnome-terminal >/dev/null 2>&1; then
         warn "gnome-terminal / dconf not found - skipping terminal profile."

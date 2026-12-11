@@ -1,0 +1,48 @@
+{
+    // Basic editor settings
+    "editor.fontLigatures": true,
+    "editor.cursorBlinking": "phase",
+    "editor.cursorSmoothCaretAnimation": "on",
+    "editor.linkedEditing": true,
+    "window.title": "¯\\_(ツ)_/¯ ${dirty}${activeEditorShort}${separator}${rootName}",
+    "window.zoomLevel": 1,
+    "window.autoDetectColorScheme": true,
+    "explorer.confirmDelete": false,
+    "explorer.compactFolders": false,
+    "workbench.sideBar.location": "right",
+    "workbench.startupEditor": "none",
+    "workbench.secondarySideBar.defaultVisibility": "hidden",
+    "editor.suggestSelection": "first",
+    "editor.unicodeHighlight.allowedCharacters": {
+        "❯": true
+    },
+    // Formatting rules
+    "editor.formatOnSave": true,
+    "editor.bracketPairColorization.enabled": true,
+    "emmet.includeLanguages": {
+        "javascript": "javascriptreact",
+        "aspnetcorerazor": "html"
+    },
+    // Git settings
+    "git.enableSmartCommit": true,
+    "git.autofetch": true,
+    "git.confirmSync": false,
+    "git.ignoreRebaseWarning": true,
+    // Copilot settings
+    "editor.inlineSuggest.enabled": true,
+    "github.copilot.enable": {
+        "*": true,
+        "plaintext": false,
+        "markdown": true,
+        "scminput": false
+    },
+    // Other settings
+    "extensions.ignoreRecommendations": true,
+    "security.workspace.trust.untrustedFiles": "open",
+    "terminal.integrated.enableMultiLinePasteWarning": false,
+    "vsicons.dontShowNewVersionMessage": true,
+    "github.copilot.nextEditSuggestions.enabled": true,
+    "explorer.confirmDragAndDrop": false,
+    "chat.titleBar.openInAgentsWindow.enabled": false,
+    "workbench.iconTheme": "vscode-icons",
+}

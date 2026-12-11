@@ -50,6 +50,16 @@ platform_install_fonts() {
     install_bundled_fonts "$HOME/Library/Fonts"
 }
 
+platform_vscode_user_dir() {
+    echo "$HOME/Library/Application Support/Code/User"
+}
+
+# Where the 'code' CLI lives when "Shell Command: Install 'code' command in PATH" was never run
+platform_vscode_cli_fallbacks() {
+    echo "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
+    echo "$HOME/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
+}
+
 # Terminal.app keeps its settings in memory (and the installer usually runs inside it), so writing the
 # preferences with `defaults` behind its back gets overwritten. Instead, ask the running app via AppleScript.
 _terminal_has_profile() {

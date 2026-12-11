@@ -111,3 +111,69 @@ function Install-VimPlugins {
     Write-Info "Installing Vim plugins ..."
     & $vimExe -es -u (Join-Path $script:ConfigDir "common\.vimrc") +PlugInstall +qall 2>$null
 }
+
+### VS Code ###
+
+function Get-VSCodeUserDir { Join-Path $env:APPDATA "Code\User" }
+
+# Path of the VS Code CLI or $null. 'code' is only on PATH after a new session, so check the install locations too.
+function Find-VSCodeCli {
+    $cmd = Get-Command code -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+    $candidates = @(
+        (Join-Path $env:LOCALAPPDATA "Programs\Microsoft VS Code\bin\code.cmd"),
+        (Join-Path $env:ProgramFiles "Microsoft VS Code\bin\code.cmd")
+    )
+    foreach ($path in $candidates) { if (Test-Path $path) { return $path } }
+    return $null
+}
+
+# Links settings, keybindings and snippets from configs/vscode into the VS Code user directory.
+function Link-VSCodeSettings {
+    param([string]$UserDir = (Get-VSCodeUserDir))
+
+    $src = Join-Path $script:ConfigDir "vscode"
+    if (-not (Test-Path $src)) { return }
+
+    foreach ($name in "settings.json", "keybindings.json") {
+        $file = Join-Path $src $name
+        if (Test-Path $file) { New-DotfileLink -Source $file -Destination (Join-Path $UserDir $name) }
+    }
+
+    $snippets = Join-Path $src "snippets"
+    if (Test-Path $snippets) {
+        Get-ChildItem $snippets -File | Where-Object { $_.Extension -in ".json", ".code-snippets" } | ForEach-Object {
+            New-DotfileLink -Source $_.FullName -Destination (Join-Path (Join-Path $UserDir "snippets") $_.Name)
+        }
+    }
+}
+
+# Installs every extension from configs/vscode/extensions.txt that is not installed yet.
+function Install-VSCodeExtensions {
+    param([string]$Cli = (Find-VSCodeCli))
+
+    # Native stderr output must not abort the script (Windows PowerShell 5.1 turns it into errors)
+    $ErrorActionPreference = "Continue"
+
+    $list = Join-Path $script:ConfigDir "vscode\extensions.txt"
+    if (-not (Test-Path $list)) { return }
+    if (-not $Cli) {
+        Write-Warn "VS Code CLI ('code') not found - skipping extensions. Install VS Code and re-run the installer."
+        return
+    }
+
+    $installed = @(& $Cli --list-extensions 2>$null | ForEach-Object { "$_".Trim().ToLower() })
+    foreach ($ext in Get-ListEntries $list) {
+        $id = ($ext -split "@")[0]
+        if ($installed -contains $id.ToLower()) { Write-Info "$id already installed, skipping."; continue }
+
+        Write-Info "Installing $ext ..."
+        $out = & $Cli --install-extension $ext 2>&1
+        if ($LASTEXITCODE -ne 0) { Write-Warn "Could not install ${ext}: $(@($out)[-1])" }
+    }
+}
+
+function Install-VSCodeSettings {
+    Link-VSCodeSettings
+    Install-VSCodeExtensions
+}

@@ -51,6 +51,9 @@ Set-GitIdentity -Name $GitUsername -Email $GitEmail
 Write-Headline "Font Installation"
 Install-PlatformFonts
 
+Write-Headline "VS Code Setup"
+Install-VSCodeSettings
+
 Write-Headline "Vim Setup"
 Install-VimPlugins
 

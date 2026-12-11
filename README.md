@@ -53,11 +53,12 @@ platforms/
   linux/                    platform.sh, packages.apt, flatpaks.txt, predawn.dconf
   windows/                  platform.ps1, packages.txt, predawn.scheme.json, terminal-defaults.json
 fonts/                      Bundled fonts (Source Code Pro, OFL) - installed per user, no admin rights
+configs/vscode/             VS Code: settings.json, keybindings.json, snippets/, extensions.txt (all OSes)
 scripts/                    cleanup / chkdsk (.sh for macOS + Linux, .ps1 for Windows), clipcopy
-tools/                      gen-terminal-themes.py
+tools/                      gen-terminal-themes.py, vscode-export.sh / .ps1
 ```
 
-**Steps** (`install.sh` / `install.ps1`): hostname → OS preparation → link configs → Git identity → packages → fonts → Vim plugins → terminal profile → (Windows: tweaks). The OS specific parts are the `platform_*` functions in `platforms/<os>/platform.sh` (and their PowerShell twins in `platform.ps1`).
+**Steps** (`install.sh` / `install.ps1`): hostname → OS preparation → link configs → Git identity → packages → fonts → VS Code → Vim plugins → terminal profile → (Windows: tweaks). The OS specific parts are the `platform_*` functions in `platforms/<os>/platform.sh` (and their PowerShell twins in `platform.ps1`).
 
 **Config layering.** Every file from `configs/common`, `configs/unix` and `configs/<os>` is linked into `$HOME`, mirroring its folder layout (`configs/unix/.config/ghostty/config` → `~/.config/ghostty/config`; only paths starting with a dot are linked, and Windows only uses `common` and `windows`). Shared files pull in their OS-specific part through a small include:
 
@@ -69,6 +70,8 @@ Because identity lives in `~/.gitconfig.local`, the tracked `.gitconfig` is neve
 **Clipboard.** Vim and tmux copy through `scripts/clipcopy` (`pbcopy`, `wl-copy`, `xclip`, …) — on Windows Vim uses `clip`.
 
 **Terminal theme & font.** `tools/gen-terminal-themes.py` is the single source of truth for how every terminal looks. The colors come from `platforms/macos/Predawn.terminal`, the font (Source Code Pro, SemiBold) from the `FONT` block in the script. Run it after changing either and it regenerates the Terminal.app font entry, the gnome-terminal profile and the Windows Terminal defaults. Ghostty is the exception: it has its own hand-written config (`configs/unix/.config/ghostty/config`). The fonts themselves live in `fonts/` and are installed by `install_bundled_fonts` (macOS `~/Library/Fonts`, Linux `~/.local/share/fonts/dotfiles`) or `Install-PlatformFonts` (Windows per-user fonts).
+
+**VS Code.** `configs/vscode/` is linked into the VS Code user folder (macOS `~/Library/Application Support/Code/User`, Linux `~/.config/Code/User`, Windows `%APPDATA%\Code\User`), and every ID in `extensions.txt` is installed through the `code` CLI (already installed ones are skipped). One `settings.json` serves all three systems: OS specific values use VS Code's `.osx` / `.linux` / `.windows` setting variants, keybindings can use `mac` / `linux` / `win` keys. Because the files are links, changing a setting in VS Code edits the repo file directly (on Windows without Developer Mode they are copies, so re-run the installer). Existing files are backed up as `*.bak`. To record newly installed extensions or capture settings from a machine that is not linked yet, run `tools/vscode-export.sh` (Windows: `tools/vscode-export.ps1`) and review with `git diff`. If you use VS Code's own *Settings Sync*, turn it off for settings, otherwise the two will compete.
 
 **Adding a package:** macOS → `Brewfile`, Linux Mint → `packages.apt` / `flatpaks.txt`, Windows → `packages.txt` (winget IDs).
 

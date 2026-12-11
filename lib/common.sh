@@ -141,3 +141,72 @@ setup_vim() {
         || warn "Vim plugin installation reported an error."
     return 0
 }
+
+### VS Code ###
+# Needs two hooks from the platform module: platform_vscode_user_dir and platform_vscode_cli_fallbacks.
+
+# Prints the path of the VS Code CLI or fails when VS Code is not installed. The 'code' command is only on
+# PATH when the shell command was installed, so the platform can list fallback locations.
+find_code_cli() {
+    local candidate
+    if command -v code >/dev/null 2>&1; then
+        command -v code
+        return 0
+    fi
+    while IFS= read -r candidate; do
+        if [ -n "$candidate" ] && [ -x "$candidate" ]; then
+            echo "$candidate"
+            return 0
+        fi
+    done < <(platform_vscode_cli_fallbacks)
+    return 1
+}
+
+# Links settings, keybindings and snippets from configs/vscode into the VS Code user directory.
+# Existing real files are backed up as *.bak by symlink(); other snippets in the user dir stay untouched.
+link_vscode_settings() {
+    local src="$CONFIG_DIR/vscode" user_dir file
+    [ -d "$src" ] || return 0
+    user_dir="$(platform_vscode_user_dir)"
+
+    for file in settings.json keybindings.json; do
+        if [ -f "$src/$file" ]; then symlink "$src/$file" "$user_dir/$file"; fi
+    done
+
+    if [ -d "$src/snippets" ]; then
+        while IFS= read -r -d '' file; do
+            symlink "$file" "$user_dir/snippets/$(basename "$file")"
+        done < <(find "$src/snippets" -type f \( -name '*.json' -o -name '*.code-snippets' \) -print0)
+    fi
+    return 0
+}
+
+# Installs every extension from configs/vscode/extensions.txt that is not installed yet.
+install_vscode_extensions() {
+    local list="$CONFIG_DIR/vscode/extensions.txt" code installed ext id out
+    [ -f "$list" ] || return 0
+
+    if ! code="$(find_code_cli)"; then
+        warn "VS Code CLI ('code') not found - skipping extensions. Install VS Code and re-run the installer."
+        return 0
+    fi
+
+    installed="$("$code" --list-extensions </dev/null 2>/dev/null || true)"
+    for ext in $(list_entries "$list"); do
+        id="${ext%%@*}"   # 'publisher.name@1.2.3' -> 'publisher.name'
+        if printf '%s\n' "$installed" | grep -qixF -- "$id"; then
+            info "$id already installed, skipping."
+            continue
+        fi
+        info "Installing $ext ..."
+        if ! out="$("$code" --install-extension "$ext" </dev/null 2>&1)"; then
+            warn "Could not install $ext: $(printf '%s\n' "$out" | tail -n 1)"
+        fi
+    done
+    return 0
+}
+
+setup_vscode() {
+    link_vscode_settings
+    install_vscode_extensions
+}
