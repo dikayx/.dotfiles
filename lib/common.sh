@@ -181,15 +181,21 @@ link_vscode_settings() {
     return 0
 }
 
-# Installs every extension from configs/vscode/extensions.txt that is not installed yet.
-install_vscode_extensions() {
-    local list="$CONFIG_DIR/vscode/extensions.txt" code installed ext id out
-    [ -f "$list" ] || return 0
+# Prints the extension ID (publisher.name) of a .vsix package, read from its package.json.
+vsix_extension_id() {
+    local manifest publisher name
+    manifest="$(unzip -p "$1" extension/package.json 2>/dev/null)" || return 1
+    publisher="$(printf '%s\n' "$manifest" | grep -o '"publisher"[[:space:]]*:[[:space:]]*"[^"]*"' | head -n 1 | sed 's/.*:[[:space:]]*"//; s/"$//')"
+    name="$(printf '%s\n' "$manifest" | grep -o '"name"[[:space:]]*:[[:space:]]*"[^"]*"' | head -n 1 | sed 's/.*:[[:space:]]*"//; s/"$//')"
+    if [ -z "$publisher" ] || [ -z "$name" ]; then return 1; fi
+    printf '%s.%s\n' "$publisher" "$name"
+}
 
-    if ! code="$(find_code_cli)"; then
-        warn "VS Code CLI ('code') not found - skipping extensions. Install VS Code and re-run the installer."
-        return 0
-    fi
+# install_vscode_extensions <code cli> - installs every extension from configs/vscode/extensions.txt
+# that is not installed yet.
+install_vscode_extensions() {
+    local code="$1" list="$CONFIG_DIR/vscode/extensions.txt" installed ext id out
+    [ -f "$list" ] || return 0
 
     installed="$("$code" --list-extensions </dev/null 2>/dev/null || true)"
     for ext in $(list_entries "$list"); do
@@ -206,7 +212,30 @@ install_vscode_extensions() {
     return 0
 }
 
+# install_vscode_local_extensions <code cli> - installs the packages in configs/vscode/vsix/ (own extensions
+# such as the Predawn theme that are not on the Marketplace). Always forced, so a rebuilt package with the
+# same version number is picked up as well.
+install_vscode_local_extensions() {
+    local code="$1" dir="$CONFIG_DIR/vscode/vsix" vsix out
+    [ -d "$dir" ] || return 0
+
+    while IFS= read -r -d '' vsix; do
+        info "Installing local extension $(basename "$vsix") ..."
+        if ! out="$("$code" --install-extension "$vsix" --force </dev/null 2>&1)"; then
+            warn "Could not install $(basename "$vsix"): $(printf '%s\n' "$out" | tail -n 1)"
+        fi
+    done < <(find "$dir" -maxdepth 1 -type f -name '*.vsix' -print0)
+    return 0
+}
+
 setup_vscode() {
+    local code
     link_vscode_settings
-    install_vscode_extensions
+
+    if ! code="$(find_code_cli)"; then
+        warn "VS Code CLI ('code') not found - skipping extensions. Install VS Code and re-run the installer."
+        return 0
+    fi
+    install_vscode_extensions "$code"
+    install_vscode_local_extensions "$code"
 }

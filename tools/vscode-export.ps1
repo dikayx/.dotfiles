@@ -36,6 +36,18 @@ if ($cli) {
     $ErrorActionPreference = "Continue"
     $extensions = @(& $cli --list-extensions 2>$null | Where-Object { $_ } | Sort-Object { $_.ToLower() })
     if ($LASTEXITCODE -ne 0) { throw "Could not list the installed extensions." }
+
+    # Extensions shipped as .vsix (configs/vscode/vsix) are not on the Marketplace: keep them out of the list
+    $localIds = @()
+    $vsixDir = Join-Path $dest "vsix"
+    if (Test-Path $vsixDir) {
+        foreach ($vsix in Get-ChildItem $vsixDir -Filter "*.vsix" -File) {
+            $id = Get-VsixExtensionId $vsix.FullName
+            $localIds += $id.ToLower()
+            Write-Info "Not listing $id (shipped as $($vsix.Name))"
+        }
+    }
+    $extensions = @($extensions | Where-Object { $localIds -notcontains $_.ToLower() })
     $lines = @(
         "# VS Code extensions - one ID (publisher.name) per line, '#' starts a comment.",
         "# Installed by install.sh / install.ps1; pin a version with publisher.name@1.2.3.",

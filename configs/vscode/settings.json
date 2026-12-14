@@ -1,48 +1,50 @@
 {
-    // Basic editor settings
-    "editor.fontLigatures": true,
-    "editor.cursorBlinking": "phase",
-    "editor.cursorSmoothCaretAnimation": "on",
-    "editor.linkedEditing": true,
+    // Window & Workbench
     "window.title": "¯\\_(ツ)_/¯ ${dirty}${activeEditorShort}${separator}${rootName}",
     "window.zoomLevel": 1,
     "window.autoDetectColorScheme": true,
-    "explorer.confirmDelete": false,
-    "explorer.compactFolders": false,
-    "workbench.sideBar.location": "right",
+    "workbench.iconTheme": "vscode-icons",
     "workbench.startupEditor": "none",
+    "workbench.sideBar.location": "right",
     "workbench.secondarySideBar.defaultVisibility": "hidden",
-    "editor.suggestSelection": "first",
+    "workbench.preferredLightColorTheme": "Predawn Light",
+    "workbench.preferredDarkColorTheme": "Predawn Dark",
+    // Editor: Appearance
+    "editor.fontFamily": "Source Code Pro, Menlo, Monaco, 'Courier New', monospace",
+    "editor.fontLigatures": true,
+    "editor.cursorBlinking": "phase",
+    "editor.cursorSmoothCaretAnimation": "on",
+    "editor.bracketPairColorization.enabled": true,
     "editor.unicodeHighlight.allowedCharacters": {
         "❯": true
     },
-    // Formatting rules
+    // Editor: Editing & Formatting
     "editor.formatOnSave": true,
-    "editor.bracketPairColorization.enabled": true,
-    "emmet.includeLanguages": {
-        "javascript": "javascriptreact",
-        "aspnetcorerazor": "html"
-    },
-    // Git settings
-    "git.enableSmartCommit": true,
+    "editor.linkedEditing": true,
+    "editor.suggestSelection": "first",
+    // Explorer
+    "explorer.compactFolders": false,
+    "explorer.confirmDelete": false,
+    "explorer.confirmDragAndDrop": false,
+    // Git
     "git.autofetch": true,
+    "git.enableSmartCommit": true,
     "git.confirmSync": false,
     "git.ignoreRebaseWarning": true,
-    // Copilot settings
+    // AI & Copilot
     "editor.inlineSuggest.enabled": true,
     "github.copilot.enable": {
         "*": true,
-        "plaintext": false,
         "markdown": true,
+        "plaintext": false,
         "scminput": false
     },
-    // Other settings
-    "extensions.ignoreRecommendations": true,
-    "security.workspace.trust.untrustedFiles": "open",
-    "terminal.integrated.enableMultiLinePasteWarning": false,
-    "vsicons.dontShowNewVersionMessage": true,
     "github.copilot.nextEditSuggestions.enabled": true,
-    "explorer.confirmDragAndDrop": false,
     "chat.titleBar.openInAgentsWindow.enabled": false,
-    "workbench.iconTheme": "vscode-icons",
+    // Terminal
+    "terminal.integrated.enableMultiLinePasteWarning": false,
+    // Security & Extensions
+    "security.workspace.trust.untrustedFiles": "open",
+    "extensions.ignoreRecommendations": true,
+    "vsicons.dontShowNewVersionMessage": true,
 }

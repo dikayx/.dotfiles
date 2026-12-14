@@ -48,12 +48,12 @@ configs/
   common/                   All OSes:        .gitconfig, .vimrc
   unix/                     macOS + Linux:   .zshrc, .tmux.conf, .config/ghostty/config
   macos/ linux/ windows/    One OS only:     .zprofile, .zshrc.os, .gitconfig.os, profile.ps1
+configs/vscode/             VS Code: settings.json, keybindings.json, snippets/, extensions.txt, vsix/ (all OSes)
 platforms/
   macos/                    platform.sh, Brewfile, Predawn.terminal
   linux/                    platform.sh, packages.apt, flatpaks.txt, predawn.dconf
   windows/                  platform.ps1, packages.txt, predawn.scheme.json, terminal-defaults.json
 fonts/                      Bundled fonts (Source Code Pro, OFL) - installed per user, no admin rights
-configs/vscode/             VS Code: settings.json, keybindings.json, snippets/, extensions.txt (all OSes)
 scripts/                    cleanup / chkdsk (.sh for macOS + Linux, .ps1 for Windows), clipcopy
 tools/                      gen-terminal-themes.py, vscode-export.sh / .ps1
 ```
@@ -71,7 +71,7 @@ Because identity lives in `~/.gitconfig.local`, the tracked `.gitconfig` is neve
 
 **Terminal theme & font.** `tools/gen-terminal-themes.py` is the single source of truth for how every terminal looks. The colors come from `platforms/macos/Predawn.terminal`, the font (Source Code Pro, SemiBold) from the `FONT` block in the script. Run it after changing either and it regenerates the Terminal.app font entry, the gnome-terminal profile and the Windows Terminal defaults. Ghostty is the exception: it has its own hand-written config (`configs/unix/.config/ghostty/config`). The fonts themselves live in `fonts/` and are installed by `install_bundled_fonts` (macOS `~/Library/Fonts`, Linux `~/.local/share/fonts/dotfiles`) or `Install-PlatformFonts` (Windows per-user fonts).
 
-**VS Code.** `configs/vscode/` is linked into the VS Code user folder (macOS `~/Library/Application Support/Code/User`, Linux `~/.config/Code/User`, Windows `%APPDATA%\Code\User`), and every ID in `extensions.txt` is installed through the `code` CLI (already installed ones are skipped). One `settings.json` serves all three systems: OS specific values use VS Code's `.osx` / `.linux` / `.windows` setting variants, keybindings can use `mac` / `linux` / `win` keys. Because the files are links, changing a setting in VS Code edits the repo file directly (on Windows without Developer Mode they are copies, so re-run the installer). Existing files are backed up as `*.bak`. To record newly installed extensions or capture settings from a machine that is not linked yet, run `tools/vscode-export.sh` (Windows: `tools/vscode-export.ps1`) and review with `git diff`. If you use VS Code's own *Settings Sync*, turn it off for settings, otherwise the two will compete.
+**VS Code.** `configs/vscode/` is linked into the VS Code user folder (macOS `~/Library/Application Support/Code/User`, Linux `~/.config/Code/User`, Windows `%APPDATA%\Code\User`), and every ID in `extensions.txt` is installed through the `code` CLI (already installed ones are skipped). Own extensions that are not on the Marketplace, such as the Predawn theme (`local.predawn-theme`, providing *Predawn Dark* and *Predawn Light*), ship as `.vsix` packages in `configs/vscode/vsix/` and are force-installed on every run, so replacing a package there is enough to update it. `tools/vscode-export.sh` keeps them out of `extensions.txt`. One `settings.json` serves all three systems: OS specific values use VS Code's `.osx` / `.linux` / `.windows` setting variants, keybindings can use `mac` / `linux` / `win` keys. Because the files are links, changing a setting in VS Code edits the repo file directly (on Windows without Developer Mode they are copies, so re-run the installer). Existing files are backed up as `*.bak`. To record newly installed extensions or capture settings from a machine that is not linked yet, run `tools/vscode-export.sh` (Windows: `tools/vscode-export.ps1`) and review with `git diff`. If you use VS Code's own *Settings Sync*, turn it off for settings, otherwise the two will compete.
 
 **Adding a package:** macOS → `Brewfile`, Linux Mint → `packages.apt` / `flatpaks.txt`, Windows → `packages.txt` (winget IDs).
 

@@ -5,6 +5,7 @@ zsh
 tmux
 vim
 curl
+unzip             # reads .vsix packages (tools/vscode-export.sh)
 ghostty
 xclip              # clipboard for vim / tmux (scripts/clipcopy)
 

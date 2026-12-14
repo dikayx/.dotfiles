@@ -45,6 +45,21 @@ fi
 
 if code="$(find_code_cli)"; then
     extensions="$("$code" --list-extensions </dev/null)" || die "Could not list the installed extensions."
+
+    # Extensions shipped as .vsix (configs/vscode/vsix) are not on the Marketplace: keep them out of the list
+    local_ids=""
+    for vsix in "$dest"/vsix/*.vsix; do
+        [ -f "$vsix" ] || continue
+        if id="$(vsix_extension_id "$vsix")"; then
+            local_ids="$local_ids$id"$'\n'
+            info "Not listing $id (shipped as $(basename "$vsix"))"
+        else
+            warn "Could not read the extension ID of $(basename "$vsix")"
+        fi
+    done
+    if [ -n "$local_ids" ]; then
+        extensions="$(printf '%s\n' "$extensions" | grep -vixFf <(printf '%s' "$local_ids") || true)"
+    fi
     {
         echo "# VS Code extensions - one ID (publisher.name) per line, '#' starts a comment."
         echo "# Installed by install.sh / install.ps1; pin a version with publisher.name@1.2.3."

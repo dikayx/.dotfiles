@@ -173,7 +173,47 @@ function Install-VSCodeExtensions {
     }
 }
 
+# Extension ID (publisher.name) of a .vsix package, read from its package.json
+function Get-VsixExtensionId {
+    param([string]$Path)
+
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $zip = [IO.Compression.ZipFile]::OpenRead($Path)
+    try {
+        $entry = $zip.GetEntry("extension/package.json")
+        if (-not $entry) { throw "No extension/package.json in $Path" }
+        $reader = New-Object IO.StreamReader($entry.Open())
+        try { $package = $reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Dispose() }
+        return ("{0}.{1}" -f $package.publisher, $package.name)
+    } finally {
+        $zip.Dispose()
+    }
+}
+
+# Installs the packages in configs/vscode/vsix (own extensions such as the Predawn theme that are not on the
+# Marketplace). Always forced, so a rebuilt package with the same version number is picked up as well.
+function Install-VSCodeLocalExtensions {
+    param([string]$Cli)
+
+    $ErrorActionPreference = "Continue"
+    $dir = Join-Path (Join-Path $script:ConfigDir "vscode") "vsix"
+    if (-not (Test-Path $dir)) { return }
+
+    foreach ($vsix in Get-ChildItem $dir -Filter "*.vsix" -File) {
+        Write-Info "Installing local extension $($vsix.Name) ..."
+        $out = & $Cli --install-extension $vsix.FullName --force 2>&1
+        if ($LASTEXITCODE -ne 0) { Write-Warn "Could not install $($vsix.Name): $(@($out)[-1])" }
+    }
+}
+
 function Install-VSCodeSettings {
     Link-VSCodeSettings
-    Install-VSCodeExtensions
+
+    $cli = Find-VSCodeCli
+    if (-not $cli) {
+        Write-Warn "VS Code CLI ('code') not found - skipping extensions. Install VS Code and re-run the installer."
+        return
+    }
+    Install-VSCodeExtensions -Cli $cli
+    Install-VSCodeLocalExtensions -Cli $cli
 }

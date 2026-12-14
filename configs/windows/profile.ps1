@@ -2,6 +2,8 @@
 # Counterpart of configs/unix/.zshrc. Keep this file ASCII-only (Windows PowerShell 5.1).
 
 ### Prompt (pure style: dir, git branch, arrow) ###
+# Colors 0-15 are the terminal's own palette (Predawn in Windows Terminal), so use only those:
+# 14 = directory, 4 = "git", 11 = branch, 10 = prompt character
 
 $script:HasPrompted = $false
 
@@ -22,13 +24,13 @@ function prompt {
                 if ($line[1] -notin ' ', '?') { $flags += "*" }
             }
             $flags = -join ($flags.ToCharArray() | Select-Object -Unique)
-            $gitInfo = " $esc[38;5;32mgit$esc[0m:($esc[38;5;11m$branch$flags$esc[0m)"
+            $gitInfo = " $esc[38;5;4mgit$esc[0m:($esc[38;5;11m$branch$flags$esc[0m)"
         }
     }
 
     $blank = ""
     if ($script:HasPrompted) { $blank = "`n" } else { $script:HasPrompted = $true }
-    return "$blank$esc[38;5;14m$dir$esc[0m$gitInfo`n$esc[38;5;46m$arrow$esc[0m "
+    return "$blank$esc[38;5;14m$dir$esc[0m$gitInfo`n$esc[38;5;10m$arrow$esc[0m "
 }
 
 ### Shortcuts & aliases ###

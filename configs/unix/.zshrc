@@ -41,11 +41,11 @@ preexec() {
     fi
 }
 
-# Pure prompt theme
-PROMPT=$'%F{014}%c%f${vcs_info_msg_0_}\n%(!.#.%F{046}❯%f) '
+# Pure prompt theme (color palette derived from Predawn)
+PROMPT=$'%F{014}%c%f${vcs_info_msg_0_}\n%(!.#.%F{010}❯%f) '
 
 # VCS (Git) style
-zstyle ':vcs_info:git:*' formats ' %F{032}git%f:(%F{011}%b%u%c%f)'
+zstyle ':vcs_info:git:*' formats ' %F{004}git%f:(%F{011}%b%u%c%f)'
 
 ### Shortcuts & aliases ###
 
