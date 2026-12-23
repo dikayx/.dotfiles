@@ -10,7 +10,8 @@
     "workbench.preferredLightColorTheme": "Predawn Light",
     "workbench.preferredDarkColorTheme": "Predawn Dark",
     // Editor: Appearance
-    "editor.fontFamily": "Source Code Pro, Menlo, Monaco, 'Courier New', monospace",
+    "editor.fontFamily": "'Source Code Pro', monospace",
+    "editor.fontWeight": "600",
     "editor.fontLigatures": true,
     "editor.cursorBlinking": "phase",
     "editor.cursorSmoothCaretAnimation": "on",
@@ -47,4 +48,5 @@
     "security.workspace.trust.untrustedFiles": "open",
     "extensions.ignoreRecommendations": true,
     "vsicons.dontShowNewVersionMessage": true,
+    "update.showReleaseNotes": false,
 }
