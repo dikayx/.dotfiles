@@ -7,8 +7,8 @@
     "workbench.startupEditor": "none",
     "workbench.sideBar.location": "right",
     "workbench.secondarySideBar.defaultVisibility": "hidden",
-    "workbench.preferredLightColorTheme": "Predawn Light",
-    "workbench.preferredDarkColorTheme": "Predawn Dark",
+    "workbench.preferredLightColorTheme": "Predawn Ember Light",
+    "workbench.preferredDarkColorTheme": "Predawn Ember Dark",
     // Editor: Appearance
     "editor.fontFamily": "'Source Code Pro', monospace",
     "editor.fontWeight": "600",
