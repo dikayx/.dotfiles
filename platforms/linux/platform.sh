@@ -81,6 +81,13 @@ platform_install_packages() {
         sudo apt-get update
     fi
 
+    # ghostty is only packaged in Ubuntu 26.04 and newer: older releases (Mint 22) use the community PPA
+    if ! apt-cache show ghostty >/dev/null 2>&1; then
+        info "Adding the Ghostty PPA (community build) ..."
+        sudo add-apt-repository -y ppa:mkasberg/ghostty-ubuntu || warn "Could not add the Ghostty PPA."
+        sudo apt-get update
+    fi
+
     info "Installing packages from packages.apt ..."
     _apt_install_list "$LINUX_DIR/packages.apt"
 

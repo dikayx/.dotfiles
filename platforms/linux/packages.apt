@@ -5,11 +5,13 @@ zsh
 tmux
 vim
 curl
-unzip             # reads .vsix packages (tools/vscode-export.sh)
-ghostty
+unzip              # reads .vsix packages (tools/vscode-export.sh)
+ghostty            # community PPA is added automatically if the release has no package
 xclip              # clipboard for vim / tmux (scripts/clipcopy)
 
 ### Languages ###
+nodejs             # NodeSource LTS repo (see platform.sh), the distro package is old and has no npm
+npm                # Ubuntu's NodeJS doesn't come with npm
 python3
 python3-pip
 python3-venv

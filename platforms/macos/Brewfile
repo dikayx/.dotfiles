@@ -1,6 +1,7 @@
 # Brewfile - package manifest for `brew bundle`
 
 ### Languages ###
+brew "node"
 brew "python3"
 
 ### Tools ###

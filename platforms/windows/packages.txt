@@ -1,6 +1,7 @@
 # winget package IDs (Windows 11) - one per line, '#' starts a comment
 Git.Git                           # includes Git Credential Manager
 vim.vim
+OpenJS.NodeJS.LTS
 Python.Python.3.13
 Fastfetch-cli.Fastfetch
 WinDirStat.WinDirStat             # stands in for ncdu
