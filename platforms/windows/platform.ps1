@@ -46,7 +46,7 @@ function Install-PlatformPackages {
         if ($LASTEXITCODE -eq 0) { Write-Info "$id already installed, skipping."; continue }
 
         Write-Info "Installing $id ..."
-        winget install --id $id --exact --silent --accept-package-agreements --accept-source-agreements
+        winget install --id $id --source winget --exact --silent --accept-package-agreements --accept-source-agreements
         if ($LASTEXITCODE -ne 0) { Write-Warn "Could not install $id (exit code $LASTEXITCODE)." }
     }
     Update-SessionPath

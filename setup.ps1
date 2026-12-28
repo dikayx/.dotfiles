@@ -33,7 +33,7 @@ if (Get-Command git -ErrorAction SilentlyContinue) {
         throw "winget not found. Install 'App Installer' from the Microsoft Store and re-run."
     }
     Write-Info "Git not found. Installing via winget ..."
-    winget install --id Git.Git --exact --silent --accept-package-agreements --accept-source-agreements
+    winget install --id Git.Git --source winget --exact --silent --accept-package-agreements --accept-source-agreements
     Update-SessionPath
     if (-not (Get-Command git -ErrorAction SilentlyContinue)) { throw "Git installation failed." }
 }
