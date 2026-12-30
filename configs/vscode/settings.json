@@ -48,5 +48,5 @@
     "security.workspace.trust.untrustedFiles": "open",
     "extensions.ignoreRecommendations": true,
     "vsicons.dontShowNewVersionMessage": true,
-    "update.showReleaseNotes": false,
+    "update.showReleaseNotes": false
 }
