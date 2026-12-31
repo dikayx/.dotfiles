@@ -51,6 +51,8 @@ zstyle ':vcs_info:git:*' formats ' %F{004}git%f:(%F{011}%b%u%c%f)'
 
 # Aliases (OS specific ones - bubu, l, ll - live in ~/.zshrc.os)
 alias gpgf="git pull && git fetch"
+alias gpft="git push --follow-tags"
+alias npmv="npm version"  # Usage: npmv patch|minor|major
 alias lt="tree -C -L 2 --dirsfirst --noreport --charset=ascii"
 
 # Custom scripts

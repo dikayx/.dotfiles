@@ -36,6 +36,8 @@ function prompt {
 ### Shortcuts & aliases ###
 
 function gpgf { git pull; git fetch }
+function gpft { git push --follow-tags }
+function npmv { npm version @args }  # Usage: npmv patch|minor|major
 function l  { Get-ChildItem -Force @args }
 function ll { Get-ChildItem -Force @args }
 function bubu { winget upgrade --all --silent --accept-package-agreements --accept-source-agreements }
